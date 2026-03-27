@@ -99,6 +99,8 @@ export class AgentService {
         // No interactive permission prompts — headless in Docker
         permissionMode: 'bypassPermissions',
         allowDangerouslySkipPermissions: true,
+        // Dedicated workspace so cloned repos don't land inside /app
+        cwd: '/workspace',
       },
     });
 

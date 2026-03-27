@@ -30,7 +30,14 @@ RUN npx playwright install chromium
 RUN npm install -g @anthropic-ai/claude-code
 
 # Setup non root user to use claude
-RUN useradd -m appuser && chown -R appuser /app
+# Add to docker group so appuser can spawn the GitHub MCP server via the socket
+RUN groupadd -f docker && useradd -m -G docker appuser && chown -R appuser /app && \
+    mkdir /workspace && chown appuser /workspace
+
+# Git identity required for commits made by the agent
+RUN git config --system user.name "Peregrine Agent" && \
+    git config --system user.email "agent@peregrine"
+
 USER appuser
 
 EXPOSE 9000
