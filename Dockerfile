@@ -26,12 +26,15 @@ COPY --from=builder /app/dist ./dist
 # Install them for the specific playwright version we depend on.
 RUN npx playwright install chromium
 
-# Install claude code
-RUN npm install -g @anthropic-ai/claude-code
+# Install claude code and the gh CLI
+RUN npm install -g @anthropic-ai/claude-code && \
+    curl -fsSL https://cli.github.com/packages/githubcli-archive-keyring.gpg | dd of=/usr/share/keyrings/githubcli-archive-keyring.gpg && \
+    echo "deb [arch=$(dpkg --print-architecture) signed-by=/usr/share/keyrings/githubcli-archive-keyring.gpg] https://cli.github.com/packages stable main" > /etc/apt/sources.list.d/github-cli.list && \
+    apt-get update && apt-get install -y --no-install-recommends gh && \
+    rm -rf /var/lib/apt/lists/*
 
-# Setup non root user to use claude
-# Add to docker group so appuser can spawn the GitHub MCP server via the socket
-RUN groupadd -f docker && useradd -m -G docker appuser && chown -R appuser /app && \
+# Setup non-root user (required for --dangerously-skip-permissions)
+RUN useradd -m appuser && chown -R appuser /app && \
     mkdir /workspace && chown appuser /workspace
 
 # Git identity required for commits made by the agent
@@ -45,4 +48,3 @@ EXPOSE 9000
 ENV NODE_ENV=production
 
 CMD ["node", "dist/main"]
-

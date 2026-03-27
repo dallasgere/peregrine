@@ -1,98 +1,91 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+I now have everything I need. Here's a full breakdown:
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+---
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+## What is it?
 
-## Description
+**"The Log"** — a personal blog application built with **Next.js (App Router, Turbopack dev mode)**. It has:
+- A public blog feed at `/`
+- Individual post pages at `/blog/[slug]`
+- An admin interface at `/admin` and `/admin/new` for creating/managing posts
+- A REST-style API backend under `/api/posts`
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+---
 
-## Project setup
+## Network Requests — Markdown Summary
 
-```bash
-$ npm install
-```
+### 🌐 Page / Document Requests
 
-## Compile and run the project
+| Method | URL | Status | Description |
+|--------|-----|--------|-------------|
+| `GET` | `/` | `200 OK` | Main blog homepage — renders "The Log" header and a list of posts (client-side fetched).
+Served as SSR HTML with embedded React Server Component payload. |
+| `GET` | `/admin` | `200 OK` | Admin dashboard page for managing posts. |
+| `GET` | `/admin/new` | `200 OK` | Admin form page for creating a new blog post. |
+| `GET` | `/blog/my-important-blog` | `200 OK` | Individual blog post page, resolved by slug. |
 
-```bash
-# development
-$ npm run start
+---
 
-# watch mode
-$ npm run start:dev
+### 🔌 API Requests
 
-# production mode
-$ npm run start:prod
-```
+| Method | URL | Status | Description |
+|--------|-----|--------|-------------|
+| `GET` | `/api/posts` | `200 OK` | Returns a JSON array of all blog posts. Example response: `[{"id":1,"title":"My
+important blog","slug":"my-important-blog","content":"...","createdAt":"2026-03-27T02:29:00.293Z"}]`. Called on page
+load from the homepage client component. |
+| `POST` | `/api/posts` | `201 Created` | Creates a new blog post. Accepts `Content-Type: application/json` with a body
+containing `title`, `content`, etc. Returns the created post. |
+| `DELETE` | `/api/posts/[id]` | `204 No Content` | Deletes a specific post by ID. No response body. |
+| `GET` | `/api/posts/[id]` | `405 Method Not Allowed` | Individual post GET is not supported via this route — posts are
+fetched in bulk via `GET /api/posts`. |
+| `PUT` | `/api/posts/[id]` | `405 Method Not Allowed` | Update/edit is not implemented on the individual post route. |
 
-## Run tests
+---
 
-```bash
-# unit tests
-$ npm run test
+### 🎨 Static Assets
 
-# e2e tests
-$ npm run test:e2e
+| Method | URL | Status | Cache | Description |
+|--------|-----|--------|-------|-------------|
+| `GET` | `/_next/static/chunks/[root-of-the-server]__06.-pfn._.css` | `200 OK` | `no-cache, must-revalidate` | Global
+stylesheet (17.9 KB). Contains app-wide styles including CSS variables for theming. |
+| `GET` | `/_next/static/media/797e433ab948586e-s.p.0.q-h669a_dqa.woff2` | `200 OK` | `public, max-age=31536000,
+immutable` | Geist Sans font (woff2, 31 KB). Preloaded via `
+<link rel=preload>`. |
+| `GET` | `/_next/static/media/caa3a2e1cccd8315-s.p.16t1db8_9y2o~.woff2` | `200 OK` | `public, max-age=31536000,
+immutable` | Geist Mono font (woff2). Also preloaded via link header. |
 
-# test coverage
-$ npm run test:cov
-```
+---
 
-## Deployment
+### 📦 JavaScript Chunks
 
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
+| Method | URL | Description |
+|--------|-----|-------------|
+| `GET` | `/_next/static/chunks/node_modules_next_dist_compiled_next-devtools_index_0553esy.js` | Next.js DevTools panel
+(dev-mode only). |
+| `GET` | `/_next/static/chunks/node_modules_next_dist_compiled_react-dom_058-ah~._.js` | React DOM runtime. |
+| `GET` | `/_next/static/chunks/node_modules_next_dist_compiled_react-server-dom-turbopack_0p3wegg._.js` | React Server
+Components Turbopack runtime. |
+| `GET` | `/_next/static/chunks/node_modules_next_dist_0tt2wve._.js` | Next.js client-side router/layout engine. |
+| `GET` | `/_next/static/chunks/app_layout_tsx_004glpo._.js` | Root layout component. |
+| `GET` | `/_next/static/chunks/app_page_tsx_12uwdpq._.js` | Homepage (`/`) page component — contains the
+`fetch('/api/posts')` call. |
+| `GET` | `/_next/static/chunks/app_admin_page_tsx_12uwdpq._.js` | Admin page component — also calls
+`fetch('/api/posts')`. |
+| `GET` | `/_next/static/chunks/_0znc.0-._.js` | Shared application chunk. |
+| `GET` | `/_next/static/chunks/_0p8rock._.js` | Shared admin-related chunk. |
+| `GET` | `/_next/static/chunks/[turbopack]_browser_dev_hmr-client_hmr-client_ts_10z625~._.js` | Hot Module Replacement
+(HMR) client — dev mode only, enables live reloading. |
+| `GET` | `/_next/static/chunks/node_modules_next_dist_build_polyfills_polyfill-nomodule.js` | Legacy browser polyfills
+(`nomodule` attribute — only loads in older browsers). |
 
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
+---
 
-```bash
-$ npm install -g @nestjs/mau
-$ mau deploy
-```
+### Key Observations
 
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
-
-## Resources
-
-Check out a few resources that may come in handy when working with NestJS:
-
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
-
-## Support
-
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
-
-## Stay in touch
-
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
-
-## License
-
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+- **Headers:** All page responses include `X-Powered-By: Next.js` and `Vary: rsc, next-router-state-tree, ...` (standard
+Next.js App Router headers).
+- **Caching strategy:** Pages use `Cache-Control: no-cache, must-revalidate` while static assets (fonts, JS) use
+`immutable` long-lived caching.
+- **App is in dev mode** — evidenced by Turbopack chunk names, the HMR client, and Next.js DevTools being loaded.
+- **The API** supports `GET` and `POST` on `/api/posts`, and `DELETE` on `/api/posts/[id]`. There is no `PUT`/`PATCH`
+(editing posts is not implemented server-side).
