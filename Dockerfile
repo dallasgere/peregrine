@@ -26,7 +26,7 @@ COPY --from=builder /app/dist ./dist
 # Install them for the specific playwright version we depend on.
 RUN npx playwright install chromium
 
-EXPOSE 3000
+EXPOSE 9000
 
 ENV NODE_ENV=production
 
