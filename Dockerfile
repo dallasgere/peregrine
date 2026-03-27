@@ -26,8 +26,16 @@ COPY --from=builder /app/dist ./dist
 # Install them for the specific playwright version we depend on.
 RUN npx playwright install chromium
 
+# Install claude code
+RUN npm install -g @anthropic-ai/claude-code
+
+# Setup non root user to use claude
+RUN useradd -m appuser && chown -R appuser /app
+USER appuser
+
 EXPOSE 9000
 
 ENV NODE_ENV=production
 
 CMD ["node", "dist/main"]
+
