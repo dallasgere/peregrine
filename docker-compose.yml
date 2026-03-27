@@ -1,4 +1,10 @@
 services:
+  playwright-mcp:
+    build:
+      context: .
+      dockerfile: playwright-mcp.Dockerfile
+    shm_size: "1gb"
+
   app:
     build: .
     ports:
@@ -7,6 +13,7 @@ services:
       - .env.local
     environment:
       NODE_ENV: production
-    # Playwright needs /dev/shm to be larger than the default 64MB in Docker
-    shm_size: "1gb"
+      PLAYWRIGHT_MCP_URL: http://playwright-mcp:3001
+    depends_on:
+      - playwright-mcp
     restart: unless-stopped

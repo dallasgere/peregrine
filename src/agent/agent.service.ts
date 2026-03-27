@@ -1,8 +1,8 @@
 import { type McpServerConfig, query } from '@anthropic-ai/claude-agent-sdk';
 import { Injectable } from '@nestjs/common';
-import * as path from 'path';
 
-const PLAYWRIGHT_MCP_CLI = path.resolve('node_modules/@playwright/mcp/cli.js');
+const PLAYWRIGHT_MCP_URL =
+  process.env.PLAYWRIGHT_MCP_URL ?? 'http://playwright-mcp:3001';
 
 @Injectable()
 export class AgentService {
@@ -57,8 +57,8 @@ export class AgentService {
 
     if (capabilities.browser) {
       mcpServers.playwright = {
-        command: 'node',
-        args: [PLAYWRIGHT_MCP_CLI, '--headless', '--no-sandbox', '--isolated'],
+        type: 'http',
+        url: `${PLAYWRIGHT_MCP_URL}/mcp`,
       };
     }
 
